@@ -4,6 +4,7 @@ const express = require('express');
 const adminRoutes = require('./Routes/admin');
 const shopRoutes = require('./Routes/shop');
 const errorController = require('./controllers/error');
+const db = require('./utils/database');
 
 
 // 1. Initialize express FIRST
@@ -21,6 +22,9 @@ app.use(bodyParser.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // 5. Routes import and usage
+
+// 5.1 Database connection test
+db.execute('SELECT * FROM products')
 
 
 app.use('/admin', adminRoutes);
