@@ -4,12 +4,15 @@ const path = require('../utils/path');
 const Cart = require('../models/cart');
 
 exports.getProducts = (req, res, next) => {
-    Product.fetchAll((products) => {
-        res.render('shop/product-list', {
-            prods: products,
+    Product.fetchAll()
+    .then(([rows, fieldData]) => {
+ res.render('shop/product-list', {
+            prods: rows,
             pageTitle: 'all product',
             path: '/products',
         });
+    }).catch(err => {
+        console.error(err);
     });
 };
 
@@ -27,13 +30,19 @@ exports.getProduct = (req, res, next) => {
 };
 
 exports.getIndex = (req, res, next) => {
-    Product.fetchAll((products) => {
-        res.render('shop/index', {
-            prods: products,
+    Product.fetchAll()
+    .then(([rows, fieldData]) => {
+            res.render('shop/index', {
+            prods: rows,
             pageTitle: 'Shop',
             path: '/',
         });
+    })
+    .catch(err => {
+        console.error(err);
     });
+
+    
 };
 
 // Getting cart products
@@ -80,14 +89,6 @@ exports.postCart = (req, res, next) => {
     });
 };
 
-
-exports.postCartDeleteProduct = (req, res, next) => {
-    const prodId = req.body.productId;
-    Product.findId(prodId, product => {
-        Cart.deleteProduct(prodId, product.price);
-        res.redirect('/cart');
-    })
-}
 // Getting orders
 exports.getOrder = (req, res, next) => {
     res.render('shop/orders', {

@@ -25,6 +25,8 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // 5.1 Database connection test
 db.execute('SELECT * FROM products')
+.then(result=>{ console.log(result); })
+.catch(err => { console.error(err); });
 
 
 app.use('/admin', adminRoutes);
