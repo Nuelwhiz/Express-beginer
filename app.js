@@ -4,7 +4,7 @@ const express = require('express');
 const adminRoutes = require('./Routes/admin');
 const shopRoutes = require('./Routes/shop');
 const errorController = require('./controllers/error');
-const db = require('./utils/database');
+const sequelize = require('./utils/database');
 
 
 // 1. Initialize express FIRST
@@ -23,11 +23,6 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // 5. Routes import and usage
 
-// 5.1 Database connection test
-db.execute('SELECT * FROM products')
-.then(result=>{ console.log(result); })
-.catch(err => { console.error(err); });
-
 
 app.use('/admin', adminRoutes);
 app.use(shopRoutes);
@@ -35,5 +30,15 @@ app.use(shopRoutes);
 // 6. 404 Error Handler
 app.use(errorController.error404);
 
-// 7. Start server
-app.listen(3000);
+
+// 7. Database connection and server start
+sequelize.sync()
+.then(result => {
+    console.log(result);
+    app.listen(3000);
+
+})
+.catch(err => {
+    console.error(err);
+});
+
