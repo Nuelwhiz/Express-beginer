@@ -19,19 +19,23 @@ exports.postAddProduct = (req, res, next) => {
     const product = new Product(
         null,
         title,
+        price,
         imageUrl,
         description,
-        price
     );
-
-    product
-    .save()
-    .then(() => {
-    res.redirect('/');
-        
-    }).catch(err => {
-        console.error(err);
-    });
+    Product.create({
+      title: title,
+      price: price,
+      imageUrl: imageUrl,
+      description: description  
+    })
+    .then(result => {
+        console.log('created Product');
+        //res.redirect('/admin/products');
+    })
+    .catch(err => {
+        console.log(err);
+    })
 
 
     

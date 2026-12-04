@@ -9,12 +9,17 @@ const Product = sequelize.define('product', {
     primaryKey: true
   },
   title: Sequelize.STRING,
+
   price: {
     type: Sequelize.DOUBLE,
     allowNull: false
   },
   imageUrl: {
     type: Sequelize.STRING,
+    allowNull: false
+  },
+  description: {
+    type: Sequelize.TEXT,
     allowNull: false
   }
 })

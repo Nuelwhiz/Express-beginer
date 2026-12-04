@@ -32,11 +32,9 @@ app.use(errorController.error404);
 
 
 // 7. Database connection and server start
-sequelize.sync()
+sequelize.sync({alter: true})
 .then(result => {
-    console.log(result);
     app.listen(3000);
-
 })
 .catch(err => {
     console.error(err);

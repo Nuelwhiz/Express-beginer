@@ -150,6 +150,11 @@ main {
   font-weight: 700;
 }
 
+.image {
+  height: 20rem;
+  width: 26rem;
+}
+
 .card__content .product__description {
   color: var(--text-secondary);
   font-size: 0.9rem;
