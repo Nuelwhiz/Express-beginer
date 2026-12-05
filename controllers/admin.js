@@ -23,11 +23,12 @@ exports.postAddProduct = (req, res, next) => {
         imageUrl,
         description,
     );
-    Product.create({
+
+    req.user.createProduct({
       title: title,
       price: price,
       imageUrl: imageUrl,
-      description: description  
+      description: description ,
     })
     .then(result => {
         console.log('created Product');
@@ -35,21 +36,16 @@ exports.postAddProduct = (req, res, next) => {
     })
     .catch(err => {
         console.log(err);
-    })
-
-
-    
+    })  
 };
 
 
 //edit product
 exports.getEditProduct = (req, res, next) => {
     const editMode = req.query.edit;
-
     if (!editMode) {
         return res.redirect('/');
     }
-
     const productId = req.params.productId;
     Product.findByPk(productId)
     .then(product => {
