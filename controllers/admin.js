@@ -31,7 +31,7 @@ exports.postAddProduct = (req, res, next) => {
     })
     .then(result => {
         console.log('created Product');
-        //res.redirect('/admin/products');
+        res.redirect('/admin/products');
     })
     .catch(err => {
         console.log(err);
@@ -51,8 +51,8 @@ exports.getEditProduct = (req, res, next) => {
     }
 
     const productId = req.params.productId;
-    Product.findId(productId, product => {
-
+    Product.findByPk(productId)
+    .then(product => {
         if (!product) {
             return res.redirect('/');
         }
@@ -62,6 +62,9 @@ exports.getEditProduct = (req, res, next) => {
             editing: editMode,
             product: product
         });
+    })
+    .catch(err => {
+        console.log(err);
     });
 };
 
@@ -73,31 +76,50 @@ const updatedImageUrl = req.body.imageUrl;
 const updatedDescription = req.body.description;
 const updatedPrice = req.body.price;
 
-const updatedProduct = new Product(
-    productId,
-    updatedTitle,
-    updatedImageUrl,
-    updatedDescription,
-    updatedPrice
-);
-
-updatedProduct.save();
-res.redirect('/admin/products');
+Product.findByPk(productId)
+.then(product =>{
+    product.title = updatedTitle;
+    product.price = updatedPrice;
+    product.description = updatedDescription;
+    product.imageUrl = updatedImageUrl;
+    return product.save();
+})
+.then(
+    result => {
+    console.log('product updated')
+    res.redirect('/admin/products')
+})
+.catch(err=>console.log(err))
 }
 
+//get product in admin page
 exports.getProduct = (req, res, next) => {
-    Product.fetchAll((products) => {
+    Product.findAll()
+    .then(products => {
         res.render('admin/products', {
             prods: products,
             pageTitle: 'Admin Products Page',
             path: '/admin/product'
         });
-    });
+    })
+    .catch(err => {
+        console.log(err);
+        
+    })
 };
 
 exports.postDeleteProduct = (req, res, next) => {
     const productId = req.body.productId;
-    Product.deleteById(productId);
+    Product.findByPk(productId)
+    .then( product =>{
+        return product.destroy();
+    })
+    .then(result =>{
+    console.log('product deleted')
     res.redirect('/admin/products');
+
+    })
+    .catch(err=>console.log(err)
+    );
 }
 
