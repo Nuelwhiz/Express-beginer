@@ -11,16 +11,17 @@
         <% if (products.length > 0) { %>
             <ul class="cart__list">
                 <% for (const product of products) { %>
+                    <% const qty = product.cartItem ? product.cartItem.qty : (product.qty || 0); %>
                     <li class="cart__item">
                         <div class="cart__item__image">
-                            <img src="<%= product.productData.imageUrl %>" alt="<%= product.productData.title %>">
+                            <img src="<%= product.imageUrl %>" alt="<%= product.title %>">
                         </div>
                         <div class="cart__item__content">
-                            <h2><%= product.productData.title %> (<%= product.qty %>)</h2>
-                            <p>Quantity: <%= product.qty %></p>
-                            <p>Price: $<%= product.productData.price %></p>
+                            <h2><%= product.title %> (<%= qty %>)</h2>
+                            <p>Quantity: <%= product.cartItem.quantity %></p>
+                            <p>Price: $<%= product.price %></p>
                             <form action="/cart-delete-item" method="POST">
-                                <input type="hidden" name="productId" value="<%= product.productData.id %>">
+                                <input type="hidden" name="productId" value="<%= product.id %>">
                                 <button class="btn" type="submit">Delete</button>
                             </form>
                         </div>
@@ -28,11 +29,11 @@
                 <% } %>
             </ul>
             <div class="cart__total">
-                <h3>Total Price: $<%= totalPrice %></h3> 
-            </div> %>
+                <h3>Total Price: $<%= typeof totalPrice !== 'undefined' ? totalPrice : 0 %></h3>
+            </div>
         <% } else { %>
-            <p>Your cart is empty.</p> 
-            <% } %>                                                                                                         
-        </main>
+            <p>Your cart is empty.</p>
+        <% } %>
+    </main>
 
 <%- include('../includes/end.ejs') %>

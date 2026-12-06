@@ -56,7 +56,7 @@ Cart.belongsTo(User);
 Cart.belongsToMany(Product, { through: CartItem });
 Product.belongsToMany(Cart, { through: CartItem });
 
-sequelize.sync({ force: false })
+sequelize.sync()
 
 .then(result => {
     return User.findByPk(1);
@@ -68,7 +68,11 @@ sequelize.sync({ force: false })
     return user;
 })
 .then(user => {
-    app.listen(3000);
+    return user.createCart();
+})
+.then(cart => {
+   return app.listen(3000);
+    
 })
 .catch(err => {
     console.error(err);

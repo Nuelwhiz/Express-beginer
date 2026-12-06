@@ -63,46 +63,61 @@ Product.findAll()
 
 // Getting cart products
 exports.getCart = (req, res, next) => {
-    Cart.getCart(cart => {
-        Product.fetchAll(products => {
-            const cartProducts = [];
-
-            for (const product of products) {
-                const cartProductData = cart.products.find(
-                    prod => prod.id === product.id
-                );
-
-                if (cartProductData) {
-                    cartProducts.push({
-                        productData: product,
-                        qty: cartProductData.qty
-                    });
-                }
-            }
-
-            res.render('shop/cart', {
+    req.user.getCart()
+    .then(cart => {
+        return cart.getProducts()
+        .then(products => {
+          res.render('shop/cart', {
                 path: '/cart',
                 pageTitle: 'your cart page',
-                products: cartProducts,
-                totalPrice: cart.totalPrice
-            });
-        });
-    });
+                products: products,
+               // totalPrice: cart.totalPrice
+            });   
+        })
+        .catch(err=> console.log(err))
+    })
+    .catch(err => console.log(err));
+   
 };
 
 // Adding product to cart
 exports.postCart = (req, res, next) => {
-    const prodId = req.body.productId;
+  const prodId = Number(req.body.productId);
+  let fetchedCart;
+  let newQuantity = 1;
 
-    Product.findId(prodId, product => {
-        if (!product) {
-            return res.redirect('/products');
-        }
+  if (!prodId) {
+    return res.redirect('/products');
+  }
 
-        Cart.addProduct(prodId, product.price);
+  req.user
+    .getCart()
+    .then(cart => {
+      fetchedCart = cart;
+      return cart.getProducts({ where: { id: prodId } });
+    })
+    .then(products => {
+      const existingProduct = products.length > 0 ? products[0] : null;
 
-        res.redirect('/cart');
-    });
+      if (existingProduct) {
+        newQuantity = existingProduct.cartItem.quantity + 1;
+        return existingProduct;
+      }
+
+      return Product.findByPk(prodId);
+    })
+    .then(product => {
+      if (!product) {
+        return res.redirect('/products');
+      }
+      return fetchedCart.addProduct(product, {
+        through: { quantity: newQuantity }
+      });
+    })
+    .then(() => {
+      res.redirect('/cart');
+    })
+    .catch(err => console.error(err));
 };
 
 // Getting orders
