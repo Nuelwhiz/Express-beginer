@@ -47,8 +47,9 @@ exports.getEditProduct = (req, res, next) => {
         return res.redirect('/');
     }
     const productId = req.params.productId;
-    Product.findByPk(productId)
-    .then(product => {
+    req.user.getProducts({ where: { id: productId } })
+    .then(products => {
+        const product = products[0];
         if (!product) {
             return res.redirect('/');
         }
@@ -90,7 +91,7 @@ Product.findByPk(productId)
 
 //get product in admin page
 exports.getProduct = (req, res, next) => {
-    Product.findAll()
+    req.user.getProducts()
     .then(products => {
         res.render('admin/products', {
             prods: products,

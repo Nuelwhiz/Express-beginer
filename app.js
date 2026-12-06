@@ -7,6 +7,8 @@ const errorController = require('./controllers/error');
 const sequelize = require('./utils/database');
 const Product = require('./models/product');
 const User = require('./models/user');
+const Cart = require('./models/cart');
+const CartItem = require('./models/cart-item');
 
 
 // 1. Initialize express FIRST
@@ -49,7 +51,12 @@ app.use(errorController.error404);
 // 7. Database connection and server start
 Product.belongsTo(User, { constraints: true, onDelete: 'CASCADE' });
 User.hasMany(Product);
-sequelize.sync()
+User.hasOne(Cart);
+Cart.belongsTo(User);
+Cart.belongsToMany(Product, { through: CartItem });
+Product.belongsToMany(Cart, { through: CartItem });
+
+sequelize.sync({ force: false })
 
 .then(result => {
     return User.findByPk(1);
