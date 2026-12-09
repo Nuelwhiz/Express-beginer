@@ -5,5 +5,42 @@
 <body>
     
     <%- include('../includes/nav.ejs') %>
+    <main>
+        <% if (orders && orders.length > 0) { %>
+            <ul class="order__list">
+                <% for (const order of orders) { %>
+                    <% const orderTotal = (order.products || []).reduce((sum, product) => {
+                        const qty = product.orderItem ? product.orderItem.quantity : 1;
+                        return sum + (Number(product.price) * Number(qty));
+                    }, 0); %>
+                    <li class="order__item">
+                        <h2>Order ID: <%= order.id %></h2>
+                        <p>Date: <%= order.createdAt.toDateString() %></p>
+                        <p>Total Price: $<%= orderTotal.toFixed(2) %></p>
+                        <% if (order.products && order.products.length > 0) { %>
+                            <ul class="order__products">
+                                <% for (const product of order.products) { %>
+                                    <li class="order__product">
+                                        <div class="order__product__image">
+                                            <img src="<%= product.imageUrl %>" alt="<%= product.title %>">
+                                        </div>
+                                        <div class="order__product__content">
+                                            <h3><%= product.title %></h3>
+                                            <p>Quantity: <%= product.orderItem ? product.orderItem.quantity : 1 %></p>
+                                            <p>Price: $<%= product.price %></p>
+                                        </div>
+                                    </li>
+                                <% } %>
+                            </ul>
+                        <% } else { %>
+                            <p>No items recorded for this order.</p>
+                        <% } %>
+                    </li>
+                <% } %>
+            </ul>
+        <% } else { %>
+            <p>You have no orders.</p>
+        <% } %>
+    </main>
 
 <%- include('../includes/end.ejs') %>

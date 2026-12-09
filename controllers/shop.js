@@ -89,7 +89,6 @@ exports.postCart = (req, res, next) => {
   if (!prodId) {
     return res.redirect('/products');
   }
-
   req.user
     .getCart()
     .then(cart => {
@@ -137,7 +136,34 @@ exports.postCartDeleteProduct = (req, res, next) => {
     .catch(err => console.error(err));
 };
 
+// Creating order
 exports.postOrder = (req, res, next) => {
+  let fetchedCart;
+  req.user
+    .getCart()
+    .then(cart => {
+      fetchedCart = cart;
+      return cart.getProducts();
+    })
+    .then(products => {
+      return req.user.createOrder().then(order => {
+        return order.addProducts(
+          products.map(product => {
+            product.orderItem = { quantity: product.cartItem.quantity };
+            return product;
+          })
+        );
+      });
+    })
+    .then(() => {
+      return fetchedCart.setProducts(null);
+    })
+    .then(() => {
+      res.redirect('/orders');
+    })
+    .catch(err => console.error(err));
+};
+/* exports.postOrder = (req, res, next) => {
     let fetchedCart;
     req.user.getCart()
     .then(cart => {
@@ -162,13 +188,34 @@ exports.postOrder = (req, res, next) => {
         res.redirect('/orders');
     })
     .catch(err => console.error(err));
-};
+}; */
+
+
 // Getting orders
+/* exports.getOrder = (req, res, next) => {
+
+    req.user.getOrders()
+    .then(orders => {
+        res.render('shop/orders', {
+            path: '/orders',
+            pageTitle: 'your order page',
+            orders: orders
+        });
+    })
+    .catch(err => console.error(err));
+}; */
+
 exports.getOrder = (req, res, next) => {
-    res.render('shop/orders', {
+  req.user
+    .getOrders({ include: ['products'] })
+    .then(orders => {
+      res.render('shop/orders', {
         path: '/orders',
-        pageTitle: 'your order page'
-    });
+        pageTitle: 'your order page',
+        orders: orders
+      });
+    })
+    .catch(err => console.error(err));
 };
 
 // Checkout
