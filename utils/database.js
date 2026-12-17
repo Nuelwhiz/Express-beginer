@@ -1,4 +1,4 @@
-const Sequelize = require('sequelize');
+/* const Sequelize = require('sequelize');
 
 const sequelize = new Sequelize('node_complete', 'root', '226148', {
     dialect: 'mysql',
@@ -11,14 +11,35 @@ module.exports = sequelize;
 
 
 
+ */
 
-/* const mysql = require('mysql2');
+const mongodb = require('mongodb');
+const MongoClient = mongodb.MongoClient;
 
-const pool = mysql.createPool({
-    host: 'localhost',
-    user: 'root',
-    database: 'node_complete',
-    password: '226148'
-})
+let _db;
 
-module.exports = pool.promise(); */
+const MongoConnect = callback => {
+
+MongoClient.
+connect('mongodb+srv://Emmanuel:A226148i.@cluster0.fjoqlht.mongodb.net/shop?retryWrites=true')
+.then(
+    client =>{
+     console.log('Connected to MongoDB')
+    _db = client.db();
+    callback();
+    }
+)
+.catch(
+    err => console.log(err)
+)
+}
+
+const getDb = () => {
+    if(_db){
+        return _db;
+    }
+    throw new Error('No database found!');
+}
+
+exports.MongoConnect = MongoConnect;
+exports.getDb = getDb;
