@@ -1,4 +1,6 @@
 const Product = require('../models/product');
+const {ObjectId} = require('mongodb');
+
 
 exports.addProduct = (req, res, next) => {
     res.render('admin/edit-product', {
@@ -34,58 +36,77 @@ exports.postAddProduct = (req, res, next) => {
 };
 
 
-//edit product
 exports.getEditProduct = (req, res, next) => {
-    const editMode = req.query.edit;
-    if (!editMode) {
+  const editMode = req.query.edit;
+  if (!editMode) {
+    return res.redirect('/');
+  }
+
+  const productId = req.params.productId;
+
+  Product.findById(productId)
+    .then((product) => {
+      if (!product) {
         return res.redirect('/');
-    }
-    const productId = req.params.productId;
-    req.user.getProducts({ where: { id: productId } })
-    .then(products => {
-        const product = products[0];
-        if (!product) {
-            return res.redirect('/');
-        }
-        res.render('admin/edit-product', {
-            pageTitle: 'Edit Product',
-            path: '/admin/edit-product',
-            editing: editMode,
-            product: product
-        });
+      }
+
+      res.render('admin/edit-product', {
+        pageTitle: 'Edit Product',
+        path: '/admin/edit-product',
+        editing: editMode,
+        product: product
+      });
     })
-    .catch(err => {
-        console.log(err);
+    .catch((err) => {
+      console.error(err);
+      res.redirect('/'); // avoids hanging the request on error
     });
 };
 
 //post edit product
 exports.postEditProduct = (req, res, next) => {
-const productId = req.body.productId;
-const updatedTitle = req.body.title;
-const updatedImageUrl = req.body.imageUrl;
-const updatedDescription = req.body.description;
-const updatedPrice = req.body.price;
+  const productId = req.body.productId;
+  const updatedTitle = req.body.title;
+  const updatedImageUrl = req.body.imageUrl;
+  const updatedDescription = req.body.description;
+  const updatedPrice = req.body.price;
 
-Product.findByPk(productId)
-.then(product =>{
-    product.title = updatedTitle;
-    product.price = updatedPrice;
-    product.description = updatedDescription;
-    product.imageUrl = updatedImageUrl;
-    return product.save();
-})
-.then(
-    result => {
-    console.log('product updated')
-    res.redirect('/admin/products')
-})
-.catch(err=>console.log(err))
-}
+  if (!ObjectId.isValid(productId)) {
+    return res.redirect('/admin/products');
+  }
 
+  Product.findById(productId)
+    .then((productData) => {
+      if (!productData) {
+        return res.redirect('/admin/products');
+      }
+
+      const product = new Product(
+        updatedTitle,
+        updatedPrice,
+        updatedDescription,
+        updatedImageUrl,
+        productId
+      );
+
+      return product.save();
+    })
+    .then((result) => {
+      if (!result) return;
+      console.log('product updated', {
+        matchedCount: result.matchedCount,
+        modifiedCount: result.modifiedCount
+      });
+      res.redirect('/admin/products');
+    })
+    .catch((err) => {
+      console.error(err);
+      res.redirect('/admin/products');
+    });
+};
 //get product in admin page
 exports.getProduct = (req, res, next) => {
-    req.user.getProducts()
+    Product.fetchAll()
     .then(products => {
         res.render('admin/products', {
             prods: products,

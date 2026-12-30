@@ -2,7 +2,7 @@ const path = require('path');
 const express = require('express'); 
 //const expressHbs = require('express-handlebars');
 const adminRoutes = require('./Routes/admin');
-//const shopRoutes = require('./Routes/shop'); 
+const shopRoutes = require('./Routes/shop'); 
 const errorController = require('./controllers/error');
 const MongoConnect = require('./utils/database').MongoConnect;
 
@@ -31,7 +31,7 @@ app.use((req, res, next) => {
 
 
 app.use('/admin', adminRoutes);
-//app.use(shopRoutes); 
+app.use(shopRoutes); 
 
 // 6. 404 Error Handler
 app.use(errorController.error404);
