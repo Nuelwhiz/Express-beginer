@@ -20,8 +20,7 @@ let _db;
 
 const MongoConnect = callback => {
 
-MongoClient.
-connect('mongodb+srv://Emmanuel:A226148i.@cluster0.fjoqlht.mongodb.net/shop?retryWrites=true')
+MongoClient.connect('mongodb+srv://Emmanuel:A226148i.@cluster0.fjoqlht.mongodb.net/shop?retryWrites=true')
 .then(
     client =>{
      console.log('Connected to MongoDB')

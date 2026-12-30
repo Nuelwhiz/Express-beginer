@@ -10,8 +10,8 @@ constructor(title, price, description, imageUrl){
 
 save() {
       const db = getDb();
-      db.collection('products')
-      .InsertOne(this)
+      return db.collection('products')
+      .insertOne(this)
       .then( result => {
          console.log(result);
          })

@@ -17,20 +17,14 @@ exports.postAddProduct = (req, res, next) => {
     const price = req.body.price;
 
     const product = new Product(
-        null,
         title,
         price,
         imageUrl,
         description,
     );
 
-    req.user.createProduct({
-      title: title,
-      price: price,
-      imageUrl: imageUrl,
-      description: description ,
-    })
-    .then(result => {
+
+    product.save().then(result => {
         console.log('created Product');
         res.redirect('/admin/products');
     })
